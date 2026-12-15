@@ -7,7 +7,7 @@ workers_dev = true
 ADMIN_IDS = "5209413415"
 ALLOWED_ORIGIN = "https://mathmaks4406-maker.github.io"
 PRIZE_TEXT = ""
-TRAINER_URL = "https://mathmaks4406-maker.github.io/math-maks-app/?v=20261216"
+TRAINER_URL = "https://mathmaks4406-maker.github.io/math-maks-app/?v=20261216b"
 
 [[durable_objects.bindings]]
 name = "BOARD"
