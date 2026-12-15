@@ -296,7 +296,7 @@ body.fs .lesson{padding-top:calc(var(--sat) + var(--csat))}
 .chap b{display:block;font-size:18px;color:var(--ink);letter-spacing:0;text-transform:none;margin-top:2px}
 .stage{display:flex;align-items:center;gap:10px;margin:16px 0 6px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .stage::before,.stage::after{content:"";flex:1;height:2px;background:var(--line);border-radius:2px}
-.nodes{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
+.nodes{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 0 6px}
 .node{position:relative;width:70px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;color:#fff;background:var(--uc,var(--acc));box-shadow:0 6px 0 var(--ud,#2449b8);transition:transform .1s, box-shadow .1s}
 .node:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ud,#2449b8)}
 .node.lock{background:var(--line);box-shadow:0 6px 0 #c7ceda;color:var(--mut)}
@@ -336,7 +336,11 @@ body.fs .lesson{padding-top:calc(var(--sat) + var(--csat))}
 .shake{animation:shake .42s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .fb{position:fixed;left:0;right:0;bottom:0;z-index:36;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;transform:translateY(110%);transition:transform .32s cubic-bezier(.2,.9,.25,1.1);max-height:72vh;display:flex;flex-direction:column}
-.fb.show{transform:none}
+.fb.show{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.25,1.1)}
+.fb:not(.show){visibility:hidden;transition:transform .25s, visibility 0s .25s}
+.unit-h{cursor:pointer}
+.unit-h+.stage{margin-top:22px}
+.unit.fin .unit-h .up{background:#fff;color:var(--ok)}
 .fb.ok{background:var(--okbg);border-top:2px solid var(--ok)}
 .fb.bad{background:var(--warnbg);border-top:2px solid var(--warn)}
 .fb .fbh{display:flex;align-items:center;gap:12px;max-width:600px;width:100%;margin:0 auto}
@@ -471,6 +475,8 @@ const SKILL = {
   right_triangles_trig:"Right triangles & trig", circles:"Circles"
 };
 const DIFF = {e:"Easy", m:"Medium", h:"Hard"};
+const CHAPTERS = ["Фундамент: числа и данные", "Линейная алгебра", "Данные и вероятность", "Геометрия", "Advanced Math"];
+const PATH = /*PATH*/[{"ch":1,"s":"ratios_rates_units","t":"Ratios, rates, units","r":"Отношения, скорость, единицы","subs":["Отношения и пропорции","Скорость и rate","Перевод единиц","Площадь, объём и плотность в единицах"],"L":[["e",0,[1095,887,902,882,868]],["e",0,[884,850,849,1127,921]],["e",1,[1047,852,872,1015,1125]],["e",1,[853,1033,1044,919,996]],["e",2,[860,912,927,906,1102]],["e",2,[895,1122,1135,1124,961]],["e",2,[956,913,1013,903,846]],["e",2,[1007,892,941,977]],["e",3,[874,870,1046]],["m",0,[291,295,928,974,297]],["m",0,[305,1020,293,1117,302]],["m",0,[301,949,1126,1078,1061]],["m",2,[308,299,995,1011,306]],["m",2,[292,943,948,966,1021]],["m",3,[289,303,959,1022,294,290,1017]],["h",0,[307,304,298,1113]],["h",1,[975,1039,1012,300]],["h",3,[982,990,979,964,1123]],["h",3,[981,296,926,1118,1074,1036]]]},{"ch":1,"s":"percentages","t":"Percentages","r":"Проценты","subs":["Процент от числа","Целое по части","Процентное изменение","Проценты подряд и сложные случаи"],"L":[["e",0,[900,914,920,1085,881]],["e",0,[955,1104,1080,864,957]],["e",0,[1136,1031,1099,1001,994]],["e",0,[1066,953,888,1043,1003]],["e",0,[954,1032,891,1103,883]],["e",2,[1060,866,1041]],["m",0,[87,1063,998,1030,259]],["m",1,[1052,252,967,1133]],["m",2,[1059,263,951,265,266]],["m",2,[264,958,261,1100,985]],["m",3,[962,1098,258]],["h",1,[1107,249,1028,1079,251]],["h",2,[935,1034,969,1014,250]],["h",2,[1130,1064,256,1057,255]],["h",3,[267,1077,262,1029,1050]],["h",3,[963,268,1006,1128,257]],["h",3,[1129,1070,1027,254,939]],["h",3,[1112,260,1101,253]]]},{"ch":1,"s":"one_var_data","t":"One-variable data","r":"Среднее, медиана, диаграммы","subs":["Среднее (mean)","Медиана, мода, размах","Таблицы частот и диаграммы","Как меняются статистики, выбросы, стандартное отклонение"],"L":[["e",0,[907,877,945,925,936]],["e",0,[942,871,934,1010,1058]],["e",1,[851,893,978,1025,946]],["e",1,[931,1087,965,859,930]],["e",2,[916,984,1089,1018,880]],["e",2,[993,1042,867,857,1048]],["e",2,[878,1051,997,1071,1091,988,890]],["m",0,[1062,929,911,236]],["m",1,[229,940,1000,918,232]],["m",2,[1055,923,233,243]],["m",3,[241,980,234,972,1132]],["m",3,[246,924,922]],["h",0,[910,908,1023,1026,239]],["h",0,[937,947,1097,238,237]],["h",1,[1083,247,242,1114,1049]],["h",3,[1119,986,1024,240,235]],["h",3,[245,230,244,917,231,248]]]},{"ch":2,"s":"linear_eq_1var","t":"Linear equations in 1 variable","r":"Линейные уравнения","subs":["Простое уравнение в 1–2 шага","Скобки и дроби","Уравнение по тексту","Сколько решений: нет или бесконечно"],"L":[["e",0,[1636,1667,1696,1895,1904]],["e",0,[1663,1912,1719,1512,1440]],["e",0,[1682,1802,1442,1782,95]],["e",0,[1668,1790,1906,1542,1436]],["e",0,[1889,1457,1806,1566,79]],["e",0,[1449,1630,1724,1453,1616]],["e",0,[1801,1446,1680,1508,91]],["e",1,[1746,1701,1532,1432,1722]],["e",1,[1673,1762,1772,1547,1605]],["e",2,[1660,1562,1615,1475,1672]],["e",2,[1482,1819,1849,1684,1510]],["e",2,[1840,1625,1830,1635,1666]],["e",3,[1850,1627,97,1858]],["m",1,[1511,1560,1658,1870,1902]],["m",1,[1523,1681,1743,1703,1718]],["m",1,[1623,1876,82,1844,94]],["m",2,[1505,85,1490,1913,90]],["m",2,[93,89,1621,1815,86]],["m",3,[1506,1817,1613]],["h",1,[1641,88,1814,1841,1861]],["h",2,[83,1499,1497,1454,1425]],["h",3,[1866,96,1642,80,1710]],["h",3,[1534,1619,98,1471,1406]]]},{"ch":2,"s":"linear_eq_2var","t":"Linear equations in 2 variables","r":"Уравнения с двумя переменными","subs":["Подставить значения","Уравнение по тексту","Выразить одну переменную","Смысл чисел в уравнении"],"L":[["e",0,[1479,1620,1881,1730,1455]],["e",0,[1713,1661,1892,1518,1845]],["e",0,[1760,1487,1799,1652,1791]],["e",0,[1477,1731,1601,1910]],["e",1,[1727,1838,1608,1656,1624]],["e",1,[1778,1847,1531,1785,1509]],["e",1,[1645,1695,1859,1770,1734]],["e",1,[1671,1485,1648,1905,1854]],["e",2,[1810,1903,1583,1771,1513]],["e",2,[1433,1488,1823,1880,1527]],["e",3,[1584,1494,1626,1897,1826,1431,1514]],["m",0,[1795,1503,1894,1551,1501]],["m",1,[107,111,112,1924,105]],["m",2,[1763,1507,1460,110,1409]],["m",2,[1543,1588,1875,115,1504]],["m",2,[1443,1908,1515,1759,1545]],["m",2,[114,1574,1884,108,100]],["m",3,[1869,1575,1919,1444,106]],["m",3,[1868,1846,1500,1578,1786,1483]],["h",0,[1422,1585,1529,1525,1468]],["h",0,[1813,102,1779,1917]],["h",1,[1835,1863,1888,109,1441]],["h",2,[1423,1808,1860,118,104]],["h",2,[116,1842,1595,117,113]],["h",2,[1426,103,1741,101,1412]],["h",3,[99,1749,1427,1437]]]},{"ch":2,"s":"linear_functions","t":"Linear functions","r":"Прямая y = mx + b","subs":["Значение функции f(x)","Наклон и точки пересечения","Уравнение прямой по точкам и графику","Модель из текста: смысл наклона","Параллельные и перпендикулярные, сдвиги"],"L":[["e",0,[1890,1502,1607,1466,1559]],["e",0,[1618,1644,1809,1456,1516]],["e",0,[1411,1638,1445,1447,1800]],["e",0,[1544,1911,1408,1867,1467]],["e",0,[1726,1586,1921,1690,1420]],["e",0,[1429,1602,1692,1604,1521]],["e",0,[1856,1753,1725,1693,1495]],["e",0,[1600,1874,1885,1751,1848]],["e",1,[1907,1766,1922,1573,1464]],["e",1,[1458,1611,1714,1794,1664]],["e",2,[1851,1655,1552,1708,1647]],["e",2,[1915,1622,1576,1599,1862]],["e",3,[1811,1465,1594,1628,1591]],["e",3,[1688,1662,1784,1451,1530]],["e",3,[1796,1413,1742,1754,1438]],["e",3,[1419,1480,1470,1689,1568,1469,1524]],["m",0,[1569,119,128,1557,125]],["m",0,[1729,1736,1612,1833,1717]],["m",0,[1659,1694,127,1646]],["m",1,[137,1677,1883,134,121]],["m",2,[1675,133,130,1581,1637]],["m",2,[1590,1705,1871,1765,1776]],["m",2,[1704,138,1535,1640,1697]],["m",2,[1633,1834,1901,1900,1582]],["m",3,[131,1853,1587,1665,1767]],["m",3,[129,1679,1597,1577,136]],["m",3,[132,1783,1698,1548,1676,1878,1570]],["h",0,[1564,1748,1827,1686,1831]],["h",1,[1879,1561,1761,123,1891]],["h",2,[126,1886,1629,122]],["h",3,[1822,1807,1649,1589,124]],["h",3,[1687,1706,1632,1777,1669]],["h",3,[135,120,1549,1540,1579]],["h",4,[1541,1803,1537]]]},{"ch":2,"s":"systems_linear","t":"Systems of linear equations","r":"Системы уравнений","subs":["Решить систему","Система по тексту","Сколько решений","Системы на графике и с параметром"],"L":[["e",0,[1555,1522,1631,1728,1752]],["e",0,[1463,1496,1699,1538,1735]],["e",0,[1747,1685,1824,1920,1435]],["e",0,[1610,1417,1678,1737]],["e",1,[1691,1877,1882,1715,1491]],["e",1,[1899,1428,1857,1643]],["e",3,[1914,1716,1439,1498,1723]],["e",3,[1837,1864,1797,1774,1556]],["m",0,[1416,1476,1520,1898,336]],["m",0,[1539,346,1572,1565,1580]],["m",0,[331,1896,1787,1852,335]],["m",0,[332,1546,1865,345,1609]],["m",0,[1571,1816,1828,340,348]],["m",1,[344,342,329,1459,1489]],["m",1,[1567,339,1550,1493,1829]],["m",2,[1472,1526,1764,1769,341]],["m",3,[338,1820,1533,1448,1818,1887]],["h",0,[1415,1925,1606,1603,343]],["h",1,[1410,1825,1462,1804,333]],["h",1,[1563,1758,1614,1461,1738]],["h",2,[1812,1598,1855,1553,1757]],["h",2,[1792,1414,1452,1739,1832]],["h",2,[1789,1756,1909,347,1450]],["h",3,[1593,1780,1407,337,1528]],["h",3,[330,1484,1424,1430,1492,1418,334]]]},{"ch":2,"s":"linear_inequalities","t":"Linear inequalities","r":"Неравенства","subs":["Решить неравенство","Неравенство по тексту","Системы неравенств и графики"],"L":[["e",0,[1434,1916,1711,1873]],["e",1,[1617,1918,1709,1558,1654]],["e",1,[1536,1836,1486,1872,1781]],["e",1,[1474,1554,1481,1721,1596]],["e",1,[1473,1517,1519,1592,1788]],["e",2,[1793,1478,1421,1674,1755]],["m",0,[153,145,1639,1670,1634]],["m",1,[142,1683,1744,1712,1843]],["m",1,[158,1732,154,155,1798]],["m",1,[1821,1805,1720,156,151]],["m",1,[148,1839,143,139]],["m",2,[144,1923,1650,1893,149]],["h",0,[147,1653,1702,1740,1707]],["h",1,[1775,152,1768,1657,141]],["h",1,[1750,1745,146,1773,1651]],["h",1,[1700,157,150,1733,140]]]},{"ch":3,"s":"two_var_data","t":"Two-variable data","r":"Графики и модели данных","subs":["Диаграмма рассеяния и линия тренда","Таблицы с двумя переменными","Линейная или экспоненциальная модель"],"L":[["e",0,[983,1037,1054,938,960]],["e",0,[876,873,1120,861,901]],["e",0,[973,970,1131,1002,1045]],["e",0,[915,894,932,1110,862]],["e",0,[1065,1035,989,1134,1053]],["e",0,[855,854,896,987]],["e",2,[1068,976,1005,879,897]],["m",0,[1040,1086,352,999,1056]],["m",0,[1111,1004,1115,356,1076]],["m",0,[358,366,361,363,1016]],["m",0,[367,1105,355,364,351]],["m",2,[349,360,991,1121,359,354]],["h",0,[365,1072,1038,362,357]],["h",0,[1116,368,353,1096,1093,350]]]},{"ch":3,"s":"probability","t":"Probability","r":"Вероятность","subs":["Простая вероятность","Вероятность из таблицы","Условная вероятность"],"L":[["e",0,[968,1081,1092,1019,909]],["e",0,[950,1094,847,898,1073]],["e",1,[992,1075,856,1008,865]],["e",1,[889,1108,899,886,1009]],["e",1,[858,905,875,863]],["m",0,[1106,277,284,273,283]],["m",1,[276,1137,269,272,1090]],["m",2,[270,285,279,1109]],["h",2,[282,278,287,281,286]],["h",2,[1067,288,275,280,274,271]]]},{"ch":3,"s":"inference","t":"Inference & margin of error","r":"Выборка и погрешность","subs":["Выборка → вся популяция","Margin of error"],"L":[["e",0,[869,1069,848,904,944]],["e",1,[1084,1088,1082,952,885]],["m",0,[76,63,78,73,68]],["m",1,[62,67,64,65,66]],["m",1,[72,69,71]],["h",0,[77,75,61,70,74]]]},{"ch":3,"s":"study_design","t":"Study design","r":"Как устроено исследование","subs":["Случайная выборка: на кого обобщать","Эксперимент: можно ли говорить о причине"],"L":[["e",0,[933,971]],["m",0,[221,220,224]],["h",0,[219,227,226,223,228,222,225]]]},{"ch":4,"s":"lines_angles_triangles","t":"Lines, angles, triangles","r":"Углы и треугольники","subs":["Углы: смежные, вертикальные, параллельные прямые","Углы треугольника, равнобедренный","Подобные треугольники","Сложные фигуры и доказательства"],"L":[["e",0,[1139,1152,1282,1261,1259]],["e",0,[1302,1339,1289,1255,1324]],["e",0,[1189,1228,1229,1399,1143]],["e",0,[1300,1253,1360,1147,1321]],["e",1,[1169,1150,1188,1236,1262]],["e",1,[1375,1362,1138,1205,1247]],["e",1,[1220,1144,1192,1290,1208]],["e",2,[1385,1277,1206,1371,1145]],["m",0,[1215,166,1181,1317,1366]],["m",1,[161,164,163,1190,1213]],["m",1,[1387,1279,1358,1231]],["m",2,[1368,172,170,177,1187]],["m",2,[1202,178,1165,1266,171]],["m",3,[167,1350,1197,1334,1349]],["h",0,[1271,1346,1207,1391,1203]],["h",1,[1214,162,173,159,165]],["h",2,[160,1179,1233,1170,1177]],["h",2,[1389,174,1276,1316,169]],["h",2,[1285,1356,1306,1194]],["h",3,[175,1319,176,168,1274]],["h",3,[1250,1237,1303,1372]]]},{"ch":4,"s":"area_volume","t":"Area and volume","r":"Площадь и объём","subs":["Периметр и площадь","Круг: площадь и длина окружности","Объём параллелепипеда и куба","Цилиндр, конус, шар, пирамида","Площадь поверхности и масштаб"],"L":[["e",0,[1345,1257,1347,1327,1141]],["e",0,[1148,1392,1209,1140,1242]],["e",0,[1225,1159,1355,1401,1297]],["e",0,[1178,1326,1341,1162,1142]],["e",0,[1155,1171,1332,1198,1223]],["e",0,[1244,1284,1287,1151,1270]],["e",0,[1386,1351,1146,1149,1281,1377]],["m",0,[1299,1383,1363,1292,1352]],["m",0,[6,1180,1173,17,1269]],["m",1,[1404,9,1182,1256,4]],["m",1,[10,1185,11,18,19]],["m",3,[12,1275,20,1161,15]],["m",3,[1373,1353,1304,1160,2]],["m",3,[1184,1343,1365,1157,1382]],["m",4,[1390,1156,1]],["h",0,[1388,1337,16,1348]],["h",1,[1340,1166,1298,5]],["h",3,[1246,1175,1191,1196,7]],["h",3,[1320,14,1291,13]],["h",4,[1357,1403,3,1240,1219]],["h",4,[1227,1338,1216,1167,1168]],["h",4,[8,1238,1395,1283,1195]],["h",4,[1163,1314,1158,1294]]]},{"ch":4,"s":"right_triangles_trig","t":"Right triangles & trig","r":"Прямоугольный треугольник и тригонометрия","subs":["Теорема Пифагора","Особые треугольники 30-60-90 и 45-45-90","sin, cos, tan","sin x = cos(90°−x), подобие и радианы"],"L":[["e",0,[1311,1154,1309,1325,1153]],["e",2,[1164,1235,1200]],["m",0,[1295,1260,1344,1210,1330]],["m",0,[1222,1254,1328,1384]],["m",2,[1296,315,316,1323,319]],["m",3,[323,311,310,313,324]],["h",0,[1313,1176,1310,1251,309]],["h",1,[327,1217,1232,1335,1174]],["h",1,[1265,320,1402,1230,1221]],["h",2,[326,1342,317,322,1379]],["h",2,[321,1354,1172,1369,318]],["h",3,[1378,312,1370,1322,1381]],["h",3,[314,1252,1359,1234,1336]],["h",3,[328,1397,1226,1364,1201,1258,325]]]},{"ch":5,"s":"equivalent_expressions","t":"Equivalent expressions","r":"Преобразование выражений","subs":["Раскрыть скобки, привести подобные","Степени и корни","Разложение на множители, формулы","Дроби с переменными, деление многочленов","Выразить переменную из формулы"],"L":[["e",0,[612,427,428,499,626]],["e",0,[778,823,831,415,703]],["e",0,[433,689,798,437,522]],["e",0,[622,47,705,784,389]],["e",0,[384,568,374,450,45]],["e",2,[417,379,376,655,768]],["e",2,[804,678,372,550,381]],["e",2,[408,628,491,651,812]],["e",2,[807,783,792]],["m",0,[712,57,715,458,742]],["m",0,[60,796,702,42,748]],["m",0,[392,640,59,639,603]],["m",0,[681,54,826,745]],["m",1,[675,817,449,43,650]],["m",2,[466,757,613,405,52]],["m",2,[393,391,506,455,41]],["m",3,[721,739,516,385,676]],["h",0,[660,56,717,701,46]],["h",1,[507,780,81,49,728]],["h",1,[762,55,536,561,720]],["h",2,[797,48,558,503,44]],["h",2,[789,692,519,544,478]],["h",3,[434,529,50,551,711]],["h",3,[53,51,58,691]]]},{"ch":5,"s":"nonlinear_equations","t":"Nonlinear equations","r":"Квадратные и другие уравнения","subs":["Квадратное уравнение: разложение","Формула корней и дискриминант","Система линейного и квадратного","Дробные, с корнем и модулем","Уравнения с параметром"],"L":[["e",0,[699,645,835,457,830]],["e",0,[750,496,380,382]],["e",2,[424,694,810,767,419]],["e",2,[733,621,438,572,710]],["e",2,[582,755,601,593]],["e",3,[844,732,618,482,726]],["e",3,[398,528,386,659,623]],["e",3,[585,648,800,400,843]],["e",4,[534,795,459,834,769]],["m",0,[839,549,577,616,439]],["m",0,[481,197,552,811,677]],["m",0,[509,751,541,195,182]],["m",1,[744,735,498,686,187]],["m",2,[579,530,802,180,611]],["m",2,[801,649,446,472,181]],["m",2,[445,510,543,729,671]],["m",3,[840,84,647,805,669]],["m",3,[594,452,637,440,704]],["m",3,[615,179,465,609,722]],["m",3,[696,644,737,488,827]],["m",4,[451,193,788,842,511]],["h",0,[471,198,493,771]],["h",1,[479,473,731,194,548]],["h",1,[562,184,192,713,760]],["h",2,[596,378,554,186,740]],["h",2,[635,684,825,627,775]],["h",2,[588,515,566,92,845]],["h",3,[614,183,505,573,514]],["h",3,[189,818,656,444,749]],["h",3,[538,638,575,497,535]],["h",4,[483,191,574,518,658]],["h",4,[492,463,196,462,188]],["h",4,[475,602,185,725,664]],["h",4,[431,190,490]]]},{"ch":5,"s":"nonlinear_functions","t":"Nonlinear functions","r":"Парабола и экспонента","subs":["Значение функции и запись","Экспоненциальный рост и убывание","Парабола: вершина, корни, график","Модель из текста","Преобразования графиков, многочлены"],"L":[["e",0,[560,803,595,653,770]],["e",0,[793,402,734,404,580]],["e",0,[531,756,674,814,453]],["e",0,[629,832,371,808,700]],["e",0,[747,654,636,399,390]],["e",0,[480,485,557,584,591]],["e",0,[553,666,421,773,523]],["e",0,[759,670,774,779,787]],["e",0,[547,429,383,388,727]],["e",1,[397,520,484,716,494]],["e",1,[714,441,410,590]],["e",2,[718,587,829,679,662]],["e",4,[709,606,667,777,387,597]],["m",0,[495,624,673,632,524]],["m",0,[724,555,743,539,456]],["m",0,[668,567,545,680,537]],["m",0,[432,592,525,753]],["m",1,[487,216,418,396,412]],["m",1,[746,375,657,204,395]],["m",1,[414,646,687,500,693]],["m",1,[540,474,608,513,634]],["m",1,[373,401,578,736,824]],["m",1,[719,411,688,610,809]],["m",1,[652,546,672,217,443]],["m",1,[838,215,617,556,682]],["m",2,[542,468,489,210,214]],["m",2,[607,661,570,641]],["m",3,[685,707,199,822,794]],["m",3,[738,631,766,442,406]],["m",3,[581,819,512,532,564]],["m",4,[706,723,426,776,604]],["m",4,[422,785,527,833]],["h",0,[203,504,841,476,436]],["h",1,[205,208,211,630,212]],["h",1,[454,828,409,790,460]],["h",1,[571,683,782,526,200]],["h",1,[559,201,791,786,695]],["h",1,[690,633,605,423,533]],["h",1,[806,763,416,521,213]],["h",1,[576,836,464,218,620]],["h",1,[642,821,586,502]],["h",2,[837,765,394,448,207]],["h",2,[752,758,816,470,599]],["h",2,[467,600,625,206,563]],["h",2,[407,413,447,209,425]],["h",2,[370,508,598,643,486]],["h",2,[708,430,477,698,583]],["h",3,[420,501,665,202,469]],["h",3,[663,377,799,569,741]],["h",3,[461,764,815,619,781]],["h",4,[435,403,772,761,369]],["h",4,[754,589,820,697,730]],["h",4,[565,813,517]]]},{"ch":5,"s":"circles","t":"Circles","r":"Окружность","subs":["Длина дуги и сектор","Радианы и углы","Вписанные углы и касательные","Уравнение окружности","Полный квадрат в уравнении окружности"],"L":[["e",3,[1263,1211,1280,1308]],["m",1,[1212,1318,1400,1267,1243]],["m",1,[1248,1204,1331,1264,1315]],["m",3,[37,39,1239,1288,1186]],["m",3,[38,1393,1405,1199,29,24,1245]],["h",0,[40,1333,1286,1329,26]],["h",1,[31,1376,1374,1272,28]],["h",2,[23,1218,1193,22,1307]],["h",3,[1278,1394,35,1183,36]],["h",3,[1241,1268,1312,32,1273]],["h",3,[34,33,1380,21,1249]],["h",3,[1361,1293,1367,1301]],["h",4,[30,27,1398,1305,1224,25,1396]]]}]/*END*/;
 const domOf = s => DOMAINS.find(d => d.s.includes(s));
 const byId = {};
 
@@ -494,7 +500,7 @@ const TGU = TG && TG.initDataUnsafe && TG.initDataUnsafe.user ? TG.initDataUnsaf
 const LKEY = TGU ? KEY + "_u" + TGU : KEY;
 let S = {name:"", done:{}, best:0, streak:0, days:[], goal:5, marks:[], last:0, f:{dom:"", skill:"", diff:"", mode:"all"}, ev:[], g:null};
 // игровое состояние (XP-бонусы, сундуки, награды, заморозки, настройки) — отдельный ключ g4, чтобы не задеть старые
-const G0 = () => ({xb:0, ach:null, ch:[], jmp:[], q:{}, snd:1, fs:1, lvl:0, frz:0, fzd:[], pf:0, hsd:0, seen:0});
+const G0 = () => ({xb:0, ach:null, ch:[], jmp:[], ja:0, q:{}, snd:1, fs:1, lvl:0, frz:0, fzd:[], pf:0, hsd:0});
 const D0 = 20260101;
 const ymdFromOff = o => { const d = new Date(2026, 0, 1 + o); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const packDone = d => Object.entries(d).map(([id,r]) => id + ":" + r.n + ":" + r.ok + ":" + r.last + (r.day ? ":" + dayDiff(D0, r.day) + (r.st ? ":" + r.st : "") : "")).join(";");
@@ -541,6 +547,7 @@ function save(){
     PK.forEach((k, i) => { const v = parts[i] || ""; if (lastParts[k] !== v) { cloudSet(k, v); lastParts[k] = v; } });
   }
   // копия на устройстве — всегда: страховка, если хранилище Telegram не ответило
+  try { updBar(); } catch(e) {}
   try { localStorage.setItem(LKEY, JSON.stringify(Object.assign({}, meta, st, {done:S.done, ev:S.ev, g:S.g}))); } catch(e) {}
 }
 
@@ -821,14 +828,16 @@ function lessonOpen(l){
   if (lessonAtt(l) > 0) return true;
   if (!unitOpen(l.u)) return false;
   if (l.i === 0) return true;
+  // перепрыгнул на уровень — открыты все его уроки и всё, что раньше в этой теме
+  const ord = "emh"; if (S.g.jmp.some(j => { const [u, st] = j.split(":"); return +u === l.u && ord.indexOf(st) >= ord.indexOf(l.st); })) return true;
   const prev = ULES[l.u][l.i - 1];
-  if (lessonDone(prev)) return true;
-  return prev.st !== l.st && S.g.jmp.includes(l.u + ":" + l.st);
+  return lessonDone(prev);
 }
-function curLesson(){ return LES.find(l => lessonOpen(l) && !lessonDone(l)) || null; }
+// текущий урок — первый открытый и не пройденный; после «прыжка» — начиная с места прыжка
+function curLesson(){ const from = S.g.ja || 0; return LES.find(l => l.g >= from && lessonOpen(l) && !lessonDone(l)) || LES.find(l => lessonOpen(l) && !lessonDone(l)) || null; }
 const STG = {e: "Easy", m: "Medium", h: "Hard"};
 const CHEST_XP = {e: 30, m: 50, h: 80};
-let pathScrolled = false;
+let pathScrolled = false; const UEXP = new Set();
 function heroHtml(){
   const xp = totalXP(), L = levelOf(xp), a = lvlNeed(L), b = lvlNeed(L + 1), streak = streakNow();
   const todayN = solvedToday(), goal = S.goal;
@@ -861,8 +870,10 @@ function renderPath(){
   PATH.forEach((u, ui) => {
     if (u.ch !== chap) { chap = u.ch; h += `<div class="chap">Глава ${chap}<b>${esc(CHAPTERS[chap - 1])}</b></div>`; }
     const ls = ULES[ui], open = unitOpen(ui), dn = ls.filter(lessonDone).length, [c1, c2] = UCOL[(u.ch - 1) % UCOL.length];
-    h += `<div class="unit ${open ? "" : "locked"}" style="--uc:${c1};--ud:${c2}"><div class="unit-h" style="background:linear-gradient(135deg,${c1},${c2})"><div><div class="un">Тема ${ui + 1}</div><h3>${esc(u.t)}</h3><div class="ur">${esc(u.r)}</div></div><span class="up">${dn}/${ls.length}</span></div>`;
-    if (!open) h += `<button class="jump" type="button" data-jump="${ui}:e">⏩ Уже знаю — перепрыгнуть сюда</button>`;
+    const fin = dn === ls.length, collapsed = fin && !UEXP.has(ui);
+    h += `<div class="unit ${open ? "" : "locked"} ${fin ? "fin" : ""}" style="--uc:${c1};--ud:${c2}"><div class="unit-h" ${fin ? `data-ux="${ui}"` : ""} style="background:linear-gradient(135deg,${c1},${c2})"><div><div class="un">Тема ${ui + 1}</div><h3>${esc(u.t)}</h3><div class="ur">${esc(u.r)}</div></div><span class="up">${fin ? (collapsed ? "✓ пройдена ▾" : "свернуть ▴") : dn + "/" + ls.length}</span></div>`;
+    if (!open) { h += `<button class="jump" type="button" data-jump="${ui}:e">⏩ Уже знаю — перепрыгнуть сюда</button></div>`; return; }
+    if (collapsed) { h += `</div>`; return; }
     let k = 0;
     ["e", "m", "h"].forEach(st => {
       const sl = ls.filter(l => l.st === st); if (!sl.length) return;
@@ -896,6 +907,7 @@ $("v-path").addEventListener("click", e => {
     if (!stageDone(+ui, st)) { c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); toast(`Пройди все уроки ${STG[st]}, чтобы открыть 🎁`); return; }
     S.g.ch.push(k); addBonus(CHEST_XP[st]); save(); const [x, y] = centerOf(c); confetti(x, y, 70); xpFly(x, y - 20, "+" + CHEST_XP[st] + " XP");
     showModal({icon: "🎁", title: `+${CHEST_XP[st]} XP`, text: `Сундук за ${STG[st]} в теме «${PATH[ui].t}» открыт!`, sound: "chest"}); later(() => { renderPath(); checkGains(); }); return; }
+  const ux = e.target.closest("[data-ux]"); if (ux) { const ui = +ux.dataset.ux; if (ULES[ui].every(lessonDone)) { UEXP.has(ui) ? UEXP.delete(ui) : UEXP.add(ui); haptic(); renderPath(); } return; }
   const j = e.target.closest("[data-jump]"); if (j) { const [ui, st] = j.dataset.jump.split(":"); askJump(+ui, st); return; }
   if (e.target.closest("#qChest")) { const q = qToday();
     if (q.cl) { toast("Сундук уже открыт, завтра новый"); return; }
@@ -926,7 +938,7 @@ function startLesson(l){
 }
 function lessonBack(){ if (!$("sheet").hidden) { closeSheet(); return; } if (!LS || LS.end) { closeLesson(); return; } askConfirm("Выйти из урока? Решённые задачи сохранятся.", closeLesson); }
 function closeLesson(){
-  $("lesson").hidden = true; $("fb").className = "fb"; document.body.style.overflow = ""; LS = null; cur = null;
+  $("lesson").hidden = true; $("fb").className = "fb"; $("fb").innerHTML = ""; pathScrolled = false; document.body.style.overflow = ""; LS = null; cur = null;
   if (TG && TG.BackButton) { try { TG.BackButton.offClick(lessonBack); TG.BackButton.hide(); } catch(e) {} }
   if (VIEW === "path") renderPath(); else go("path");
   later(() => checkGains());
@@ -962,11 +974,10 @@ function lessonAnswer(ok, pickVal, el){
   const ans = t.c.length ? t.a : fmt(shownAnswer(t.a));
   const fb = $("fb");
   fb.className = "fb " + (ok ? "ok" : "bad");
-  fb.innerHTML = `<div class="fbh"><span class="fbi">${ok ? "✓" : "!"}</span><div><h3>${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)].replace(" ✓", "") : "Почти! Разберём"}</h3><div class="fbs">${ok ? (LS.cmb >= 3 ? `Серия ${LS.cmb} верно подряд 🔥` : "Так держать") : "Правильный ответ: " + ans}</div></div>${gain ? `<span class="xpf">+${gain} XP</span>` : ""}</div>
+  fb.innerHTML = `<div class="fbh"><span class="fbi">${ok ? "✓" : "!"}</span><div><h3>${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)].replace(" ✓", "") : "Почти! Разберём"}</h3><div class="fbs">${ok ? (LS.cmb >= 3 ? `Серия ${LS.cmb} верно подряд 🔥` : "Ответ: " + ans) : "Правильный ответ: " + ans}</div></div>${gain ? `<span class="xpf">+${gain} XP</span>` : ""}</div>
     <div class="fbx" id="fbx" ${ok ? "hidden" : ""}>${explainHtml(t)}</div>
     <div class="fbb">${ok ? `<button class="btn ghost" type="button" id="fbex">Разбор</button>` : ""}<button class="btn main" type="button" id="fbnext">${LS.i + 1 >= LS.q.length ? "Завершить" : "Дальше"}</button></div>`;
   requestAnimationFrame(() => fb.classList.add("show"));
-  haptic(ok ? "ok" : "bad");
 }
 function finishLesson(){
   LS.end = true; cur = null;
@@ -974,7 +985,7 @@ function finishLesson(){
   let bonus = 0, msg = "";
   if (LS.jump) {
     const pass = LS.ok >= Math.min(4, n);
-    if (pass && !S.g.jmp.includes(LS.jump)) S.g.jmp.push(LS.jump);
+    if (pass && !S.g.jmp.includes(LS.jump)) { S.g.jmp.push(LS.jump); const [u, st] = LS.jump.split(":"); const f = stageLessons(+u, st)[0]; if (f && f.g > (S.g.ja || 0)) S.g.ja = f.g; }
     msg = pass ? "Уровень открыт! Можно идти дальше по пути." : "Пока не хватило. Пройди уроки по порядку — так надёжнее.";
   } else if (LS.l && lessonDone(LS.l)) {
     bonus += 10; qToday().l++;
@@ -994,7 +1005,6 @@ function finishLesson(){
   $("fb").className = "fb";
   snd("win"); setTimeout(() => confetti(innerWidth / 2, innerHeight * .3, perfect ? 160 : 90, 1.3), 150); haptic("ok");
   let k = 0; const el = $("cXp"), steps = 24, iv = setInterval(() => { k++; if (el) el.textContent = "+" + Math.round(allXp * k / steps); if (k >= steps) clearInterval(iv); }, 30);
-  if (LS.first && HS === "missed" && !S.g.hsd && Object.keys(S.done).length >= 5) later(() => {});
 }
 $("lesson").addEventListener("click", e => {
   if (!LS) return;
@@ -1181,9 +1191,14 @@ const PRAISE = ["Верно! ✓", "Отлично! ✓", "Так держать
 function answerCur(ok, pickVal){
   const sec = (Date.now() - shownAt) / 1000;
   answered = true; given[cur.id] = {pick: pickVal, ok, sec, hint: HINT.has(cur.id)};
-  const before = solvedToday();
+  const before = solvedToday(), xp0 = totalXP(), opt = typeof pickVal === "number" ? document.querySelector(`#v-practice .opt[data-i="${pickVal}"]`) : $("gi");
+  const pos = opt ? centerOf(opt) : null;
   record(cur, ok, pickVal, false, sec);
+  const gain = totalXP() - xp0;
   renderTask();
+  if (ok) { snd("ok"); if (pos) { confetti(pos[0], pos[1], 24, .7); if (gain) xpFly(pos[0], pos[1] - 24, "+" + gain + " XP"); } }
+  else { snd("bad"); const c = document.querySelector("#task .card"); if (c) c.classList.add("shake"); }
+  later(() => checkGains());
   // результат и разбор — сразу в поле зрения (раньше на телефоне он оставался ниже экрана)
   const rs = $("res"); if (rs) setTimeout(() => { const y = rs.getBoundingClientRect().top + scrollY - 12; if (rs.getBoundingClientRect().top > innerHeight * .55) scrollTo({top: y - innerHeight * .25, behavior: "smooth"}); }, 50);
   if (ok && before < S.goal && solvedToday() >= S.goal) setTimeout(() => toast("Цель дня выполнена 🎉"), 400);
@@ -1214,12 +1229,19 @@ document.addEventListener("input", e => { if (e.target.id === "gi") updPreview()
 document.addEventListener("submit", e => {
   if (e.target.id !== "gf") return; e.preventDefault();
   const v = $("gi").value.trim(); if (!v) return;
+  if (LS && !LS.end && !$("lesson").hidden) { if (!cur || answered) return; const ok = gridOk(v, cur.a); if (ok === null) { toast("Введи число или дробь, например 7/2"); return; } lessonAnswer(ok, v, $("gi")); return; }
   if (VIEW === "test") { testAnswer(v); return; }
   if (!cur || answered) return;
   const ok = gridOk(v, cur.a); if (ok === null) { toast("Введи число или дробь, например 7/2"); return; }
   answerCur(ok, v);
 });
 document.addEventListener("keydown", e => {
+  if (LS && !LS.end && !$("lesson").hidden) {
+    if (e.key === "Enter" && answered && $("fbnext")) { $("fbnext").click(); return; }
+    if (!cur || answered || !cur.c.length || e.target.tagName === "INPUT" || !$("sheet").hidden) return;
+    const i = "abcd".indexOf(e.key.toLowerCase()) >= 0 ? "abcd".indexOf(e.key.toLowerCase()) : "1234".indexOf(e.key);
+    if (i >= 0) lessonAnswer(i === "ABCD".indexOf(cur.a), i, document.querySelector(`#lesson .opt[data-i="${i}"]`)); return;
+  }
   if (VIEW !== "practice" || !cur || answered || !cur.c.length || e.target.tagName === "INPUT" || !$("sheet").hidden) return;
   const i = "abcd".indexOf(e.key.toLowerCase()) >= 0 ? "abcd".indexOf(e.key.toLowerCase()) : "1234".indexOf(e.key);
   if (i >= 0) answerCur(i === "ABCD".indexOf(cur.a), i);
@@ -1277,6 +1299,8 @@ function finishTest(){
   }
   S.tests = (S.tests || []).concat([{t: T.end, n: T.qs.length, ok, sec: Math.round((T.end - T.start) / 1000)}]).slice(-20); save(); sendResult(); haptic(ok >= T.qs.length * .7 ? "ok" : "bad");
   T.review = null; renderTest();
+  if (ok === T.qs.length) confetti(innerWidth / 2, innerHeight * .3, 140, 1.3); snd(ok >= T.qs.length * .7 ? "win" : "ok");
+  later(() => checkGains());
 }
 function renderTestResult(){
   const n = T.qs.length, ok = T.qs.filter(t => T.res[t.id]).length, sec = Math.round((T.end - T.start) / 1000);
@@ -1302,7 +1326,7 @@ $("v-test").addEventListener("click", e => {
   if (e.target.closest("#tShare")) { const n = T.qs.length, ok = T.qs.filter(t => T.res[t.id]).length; share(`SAT Math тест в тренажёре Math Maks: ${ok}/${n} за ${fmtTime(Math.round((T.end - T.start) / 1000))} ${ok === n ? "🎯" : "💪"} Попробуй сам 👇`); return; }
   if (e.target.closest("#tools")) { openSheet(); return; }
   const x = e.target.closest(".x[data-x]"); if (x && !T.end) { toggleCut(T.qs[T.i].id, +x.dataset.x); renderTest(); return; }
-  if (e.target.closest("#tHome")) { T = null; go("home"); return; }
+  if (e.target.closest("#tHome")) { T = null; go("path"); return; }
   const k = e.target.closest(".keys button"); if (k) { keyPress(k.dataset.k); return; }
 });
 
@@ -1397,10 +1421,10 @@ function syncNow(){
   const ev = S.ev.slice(); SYNCING = true;
   api("/api/sync", {name: S.name, done: packDone(sub), ev, streak: streakNow(), full}).then(b => {
     SYNCING = false; OFFLINE = false;
-    if (full) { FULL_SYNCED = true; if (b.mine) { const before = Object.keys(S.done).length; mergeDone(S.done, unpackDone(b.mine)); if (Object.keys(S.done).length !== before) { save(); if (VIEW === "home") renderHome(); } } }
+    if (full) { FULL_SYNCED = true; if (b.mine) { const before = Object.keys(S.done).length; mergeDone(S.done, unpackDone(b.mine)); if (Object.keys(S.done).length !== before) { save(); if (VIEW === "path") renderPath(); updBar(); } } }
     ids.forEach(id => DIRTY.delete(id));
     BOARD = b; IS_ADMIN = !!b.admin; const sent = new Set(ev); S.ev = S.ev.filter(x => !sent.has(x)); save();
-    if (VIEW === "board") renderBoard(); else if (VIEW === "home") updPlace();
+    if (VIEW === "board") renderBoard(); else if (VIEW === "path") updPlace();
     if (DIRTY.size || S.ev.length) sendResult();
   }).catch(() => { SYNCING = false; OFFLINE = true; if (VIEW === "board") renderBoard(); });
 }
@@ -1410,38 +1434,62 @@ addEventListener("online", () => sendResult());
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (DIRTY.size || S.ev.length || OFFLINE)) sendResult(); });
 const placeTxt = n => n + "-е место";
 function boardRows(list){
-  return (list || []).map(r => `<li class="${r.me ? "me" : ""}"><span class="pl ${r.place <= 3 ? "m" + r.place : ""}">${r.place}</span><span class="nm"><span class="nmt">${esc(r.name)}${r.me ? " (ты)" : ""}</span><span class="st">${r.streak ? "🔥 " + r.streak + " · " : ""}попыток ${r.tries}</span></span><b>${r.solved}</b></li>`).join("");
+  return (list || []).map(r => `<li class="${r.me ? "me" : ""}"><span class="pl ${r.place <= 3 ? "m" + r.place : ""}">${r.place <= 3 ? ["🥇","🥈","🥉"][r.place - 1] : r.place}</span><span class="nm"><span class="nmt">${esc(r.name)}${r.me ? " (ты)" : ""}</span><span class="st">${r.streak ? "🔥 " + r.streak + " · " : ""}задач ${r.solved}</span></span><b>${r.xp != null ? fmtN(r.xp) + " XP" : r.solved}</b></li>`).join("");
 }
+const leftTxt = ms => { const h = Math.max(0, Math.floor((ms - Date.now()) / 36e5)); return h >= 24 ? Math.floor(h / 24) + " д " + (h % 24) + " ч" : h + " ч"; };
 function renderBoard(){
   const box = $("v-board");
-  if (!ONLINE) { box.innerHTML = `<div class="card"><div class="empty">Рейтинг доступен внутри Telegram: открой тренажёр через бота @MathMaks_SAT_bot.</div></div>`; return; }
+  if (!ONLINE) { box.innerHTML = `<div class="card"><div class="empty">Лига доступна внутри Telegram: открой тренажёр через бота @MathMaks_SAT_bot.</div></div>`; return; }
   if (!BOARD) {
-    box.innerHTML = `<div class="card"><div class="empty">${OFFLINE ? "Нет связи. Рейтинг появится, когда вернётся интернет." : "Загружаю…"}</div></div>`;
+    box.innerHTML = `<div class="card"><div class="empty">${OFFLINE ? "Нет связи. Лига появится, когда вернётся интернет." : "Загружаю…"}</div></div>`;
     if (!OFFLINE) refreshBoard(); return;
   }
-  const wk = boardMode === "week", list = wk ? BOARD.week : BOARD.top, me = wk ? BOARD.meWeek : BOARD.me, total = (wk ? BOARD.weekTotal : BOARD.total) || 0;
+  const v2 = BOARD.v === 2, mode = v2 ? boardMode : (boardMode === "month" ? "week" : boardMode);
+  const pick = {week: [BOARD.week, BOARD.meWeek, BOARD.weekTotal, "за неделю", BOARD.weekEnd], month: [BOARD.month, BOARD.meMonth, BOARD.monthTotal, "за месяц", BOARD.monthEnd], all: [BOARD.top, BOARD.me, BOARD.total, "за всё время", 0]}[mode];
+  const [list, me, total0, lbl, end] = pick, total = total0 || 0;
   const g = BOARD.myGrowth || {now: 0, prev: 0}, d = g.now - g.prev;
-  // своё место — первым блоком, без прокрутки
   const meCard = me
-    ? `<div class="mecard"><div><span class="muted">Твоё место ${wk ? "за 7 дней" : "за всё время"}</span><b>${placeTxt(me.place)} <small>из ${total}</small></b></div><div class="r"><b>${me.solved}</b><span class="muted">решено</span></div></div>`
-    : `<div class="mecard"><div><span class="muted">${wk ? "За 7 дней" : "За всё время"}</span><b style="font-size:17px">Реши одну задачу верно — и ты в списке</b></div></div>`;
-  const growth = `<div class="grow-c"><span>📈</span><div>${g.now || g.prev ? `За эту неделю решено <b>${g.now}</b>${g.prev ? `, за прошлую ${g.prev}` : ""}. ${d > 0 ? "Ты растёшь: +" + d + " 💪" : d === 0 ? "Держишь темп." : "Ещё есть время догнать себя."}` : "Здесь будет твой рост: сколько задач ты решил за неделю по сравнению с прошлой."}</div></div>`;
-  const best = (BOARD.growth || []).length ? `<div class="card"><h2>Лучший прогресс недели</h2><p class="muted" style="margin:0 0 6px">Кто прибавил больше всех по сравнению с прошлой неделей. Сюда может попасть любой.</p><ol class="lb">${BOARD.growth.map((r, i) => `<li class="${r.me ? "me" : ""}"><span class="pl">${["🥇","🥈","🥉"][i]}</span><span class="nm"><span class="nmt">${esc(r.name)}${r.me ? " (ты)" : ""}</span></span><b>+${r.d}</b></li>`).join("")}</ol></div>` : "";
+    ? `<div class="mecard"><div><span class="muted">Твоё место ${lbl}</span><b>${placeTxt(me.place)} <small>из ${total}</small></b></div><div class="r"><b>${me.xp != null ? fmtN(me.xp) : me.solved}</b><span class="muted">${me.xp != null ? "XP" : "решено"}</span></div></div>`
+    : `<div class="mecard"><div><span class="muted">${lbl[0].toUpperCase() + lbl.slice(1)}</span><b style="font-size:17px">Реши одну задачу верно — и ты в лиге</b></div></div>`;
+  const growth = mode === "week" ? `<div class="grow-c"><span>📈</span><div>${g.now || g.prev ? `За эту неделю <b>${fmtN(g.now)} XP</b>${g.prev ? `, за прошлую ${fmtN(g.prev)}` : ""}. ${d > 0 ? "Ты растёшь: +" + fmtN(d) + " 💪" : d === 0 ? "Держишь темп." : "Ещё есть время догнать себя."}` : "Здесь будет твой рост по сравнению с прошлой неделей."}</div></div>` : "";
+  const best = mode === "week" && (BOARD.growth || []).length ? `<div class="card"><h2>Лучший рост недели</h2><p class="muted" style="margin:0 0 6px">Кто прибавил больше всех по сравнению с прошлой неделей. Сюда может попасть любой.</p><ol class="lb">${BOARD.growth.map((r, i) => `<li class="${r.me ? "me" : ""}"><span class="pl">${["🥇","🥈","🥉"][i]}</span><span class="nm"><span class="nmt">${esc(r.name)}${r.me ? " (ты)" : ""}</span></span><b>+${fmtN(r.d)}</b></li>`).join("")}</ol></div>` : "";
+  const win = (BOARD.lastWin || []).length ? `<div class="card"><h2>Победители прошлой недели</h2><div class="win">${BOARD.lastWin.slice(0, 3).map(w => `<div><span style="font-size:22px">${["🥇","🥈","🥉"][w.place - 1] || "🏅"}</span><b>${esc(w.name)}${w.me ? " (ты)" : ""}</b>${fmtN(w.xp)} XP</div>`).join("")}</div></div>` : "";
   const rows = boardRows(list);
-  box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Рейтинг</h2><button class="btn sm ghost" type="button" id="bRef" aria-label="Обновить">↻</button></div><div class="seg"><button class="${wk ? "on" : ""}" data-bm="week" type="button">За 7 дней</button><button class="${!wk ? "on" : ""}" data-bm="all" type="button">За всё время</button></div>
+  box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">🏆 Лига Math Maks</h2><button class="btn sm ghost" type="button" id="bRef" aria-label="Обновить">↻</button></div>
+    ${end ? `<p class="cd" style="margin:0 0 10px">До конца ${mode === "week" ? "недели" : "месяца"}: ${leftTxt(end)} · итоги в ${mode === "week" ? "воскресенье 23:59" : "последний день месяца"}</p>` : ""}
+    <div class="seg"><button class="${mode === "week" ? "on" : ""}" data-bm="week" type="button">Неделя</button>${v2 ? `<button class="${mode === "month" ? "on" : ""}" data-bm="month" type="button">Месяц</button>` : ""}<button class="${mode === "all" ? "on" : ""}" data-bm="all" type="button">Всё время</button></div>
     ${meCard}${growth}
+    ${BOARD.prize && mode !== "all" ? `<div class="prize">🎁 ${esc(BOARD.prize)}</div>` : ""}
     ${OFFLINE ? `<p class="muted" style="margin:8px 0 0">Нет связи — показан последний загруженный список.</p>` : ""}
-    <p class="muted" style="margin:12px 0 6px">Сколько разных задач решено верно. Поровну — одно место. Участников: ${total}</p>
-    ${rows ? `<ol class="lb">${rows}</ol>` : `<div class="empty">Пока пусто. Реши первую задачу — и ты в таблице.</div>`}
-    ${total > (list || []).length ? `<p class="muted" style="margin:8px 0 0">Показаны первые ${(list || []).length} из ${total}.</p>` : ""}</div>${best}` +
-    (IS_ADMIN ? `<div class="card"><h2>Админка</h2><div id="adm"></div></div>` : "");
-  if (IS_ADMIN) renderAdmin();
+    <details class="rules"><summary>Как считаются очки</summary><p>Каждая задача приносит XP один раз за период: Easy 10, Medium 20, Hard 30. Верно с первой попытки — полностью. Верно после ошибки — половина и только на следующий день: так честно, подсмотреть ответ не выйдет. В зачёт идёт до 150 задач в день. Неделя — с понедельника по воскресенье (Ташкент). Поровну XP — одно место.</p></details>
+    <p class="muted" style="margin:12px 0 6px">Участников: ${total}</p>
+    ${rows ? `<ol class="lb">${rows}</ol>` : `<div class="empty">Пока пусто. Реши первую задачу — и ты в лиге.</div>`}
+    ${total > (list || []).length ? `<p class="muted" style="margin:8px 0 0">Показаны первые ${(list || []).length} из ${total}.</p>` : ""}</div>${win}${best}` +
+    (IS_ADMIN ? `<div class="card"><h2>Призы (видишь только ты)</h2><div id="prz"><p class="muted">Загружаю…</p></div></div><div class="card"><h2>Админка</h2><div id="adm"></div></div>` : "");
+  if (IS_ADMIN) { renderAdmin(); renderPrizes(); }
 }
+let PRZ = null;
+function renderPrizes(){
+  const box = $("prz"); if (!box) return;
+  if (!PRZ) { api("/api/admin/prizes").then(d => { PRZ = d; renderPrizes(); }).catch(() => { box.innerHTML = '<p class="muted">Не удалось загрузить.</p>'; }); return; }
+  const wk = ms => new Date(ms + 5 * 3600e3).toLocaleDateString("ru", {day: "numeric", month: "short", timeZone: "UTC"});
+  box.innerHTML = `<p class="muted" style="margin:0 0 8px">Баланс бота: <b>${PRZ.stars == null ? "—" : PRZ.stars + " ⭐"}</b>. Пополнить: напиши боту <b>/fund 1000</b>. Подарок уходит только по твоей кнопке.</p>` +
+    (PRZ.wins.length ? PRZ.wins.map(w => `<div class="setr"><span style="font-size:20px">${["🥇","🥈","🥉"][w.place - 1]}</span><div class="grow"><b>${esc(w.name)}</b>${w.username ? ` <span class="muted">@${esc(w.username)}</span>` : ""}<div class="muted" style="font-size:12px">неделя с ${wk(w.week)} · ${fmtN(w.xp)} XP${w.gift ? " · ✅ " + esc(w.gift) : ""}</div></div>${w.gift ? "" : `<button class="btn sm ghost" type="button" data-gift="${w.week}:${w.uid}">🎁</button>`}</div>`).join("") : `<p class="muted">Итоги появятся после первой полной недели.</p>`);
+}
+$("v-board").addEventListener("click", e => {
+  const b = e.target.closest("[data-gift]"); if (!b || !PRZ) return;
+  const [week, uid] = b.dataset.gift.split(":").map(Number), w = PRZ.wins.find(x => x.week === week && x.uid === uid);
+  const gifts = (PRZ.gifts || []).slice(0, 6);
+  showModal({icon: "🎁", title: "Подарок для " + esc(w.name), text: `Звёзды спишутся с баланса бота (${PRZ.stars == null ? "?" : PRZ.stars} ⭐).`,
+    btns: gifts.map(g => ["g" + g.id, `${g.emoji} Подарок · ${g.stars} ⭐`]).concat([["prem", "⭐ Telegram Premium 3 мес. · 1000 ⭐"], ["no", "Отмена"]]),
+    on: k => { if (k === "no") return; const g = gifts.find(x => "g" + x.id === k);
+      api("/api/admin/gift", {week, uid, premium: k === "prem", gift_id: g ? g.id : "", label: g ? g.emoji : ""}).then(r => { if (r.error) toast("Не вышло: " + r.error); else { toast("Подарок отправлен ✓"); PRZ = null; renderPrizes(); } }).catch(() => toast("Не вышло: нет связи")); }});
+});
 let boardAt = 0;
 function refreshBoard(){
   if (!ONLINE) return;
   boardAt = Date.now();
-  api("/api/board").then(b => { BOARD = b; IS_ADMIN = !!b.admin; OFFLINE = false; if (VIEW === "board") renderBoard(); else if (VIEW === "home") updPlace(); })
+  api("/api/board").then(b => { BOARD = b; IS_ADMIN = !!b.admin; OFFLINE = false; if (VIEW === "board") renderBoard(); else if (VIEW === "path") updPlace(); })
     .catch(() => { OFFLINE = true; if (VIEW === "board") renderBoard(); });
 }
 $("v-board").addEventListener("click", e => { if (e.target.closest("#bRef")) { haptic(); refreshBoard(); toast("Обновляю…"); } });
@@ -1486,24 +1534,52 @@ $("v-board").addEventListener("click", e => {
 
 /* ---------- start ---------- */
 function showName(){
-  $("nameScreen").hidden = false; $("app").hidden = true; $("tabs").hidden = true;
+  $("nameScreen").hidden = false; $("app").hidden = true; $("tabs").hidden = true; $("gbar").hidden = true;
   $("ni").value = S.name || S.suggest || ""; setTimeout(() => $("ni").focus(), 0);
 }
 function startApp(){
   $("nameScreen").hidden = true; $("app").hidden = false; $("tabs").hidden = false;
-  $("who").hidden = false; $("who").textContent = S.name;
-  go("home"); syncNow();
+  $("gbar").hidden = false; updBar();
+  if (S.g.ach === null) checkGains(true);
+  applyFreeze(); go("path"); syncNow(); save();
 }
 $("nf").addEventListener("submit", e => { e.preventDefault(); const n = $("ni").value.trim(); if (!n) return; S.name = n; save(); startApp(); });
-$("who").addEventListener("click", showName);
+$("gbar").addEventListener("click", () => { haptic(); go("me"); });
 if (TG) { try { TG.ready(); TG.expand(); } catch(e) {} }
+/* полный экран (Bot API 8.0) — только на телефоне; свайп вниз больше не закрывает приложение случайно */
+const MOBILE = !!(TG && /android|ios/i.test(TG.platform || ""));
+const FS_OK = !!(TG && MOBILE && TG.isVersionAtLeast && TG.isVersionAtLeast("8.0") && TG.requestFullscreen);
+function applyFs(){
+  if (!FS_OK) return;
+  try { if (S.g.fs && !TG.isFullscreen) TG.requestFullscreen(); else if (!S.g.fs && TG.isFullscreen) TG.exitFullscreen(); } catch(e) {}
+}
+if (TG) {
+  try { if (TG.isVersionAtLeast("7.7")) TG.disableVerticalSwipes(); } catch(e) {}
+  try { TG.onEvent("fullscreenChanged", () => document.body.classList.toggle("fs", !!TG.isFullscreen)); document.body.classList.toggle("fs", !!TG.isFullscreen); } catch(e) {}
+  try { TG.onEvent("fullscreenFailed", () => document.body.classList.remove("fs")); } catch(e) {}
+}
+/* иконка на главном экране: в Telegram — addToHomeScreen (8.0), в браузере — установка PWA */
+let HS = "unsupported", PWA_EVT = null;
+function checkHome(){
+  if (TG && TG.isVersionAtLeast && TG.isVersionAtLeast("8.0") && TG.checkHomeScreenStatus) { try { TG.checkHomeScreenStatus(st => { HS = st || "unsupported"; if (HS === "added") S.g.hs = 1; if (VIEW === "path") renderPath(); else if (VIEW === "me") renderMe(); }); } catch(e) {} return; }
+  if (!TG) HS = matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "added" : "missed";
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); PWA_EVT = e; });
+function addHome(){
+  haptic();
+  if (TG && TG.addToHomeScreen && TG.isVersionAtLeast("8.0")) { try { TG.addToHomeScreen(); return; } catch(e) {} }
+  if (PWA_EVT) { PWA_EVT.prompt(); PWA_EVT.userChoice.then(c => { if (c.outcome === "accepted") { HS = "added"; S.g.hs = 1; save(); } }); return; }
+  const ios = /iphone|ipad/i.test(navigator.userAgent);
+  showModal({icon: "📲", title: "Иконка на экран", text: ios ? "В Safari нажми «Поделиться» ⬆️, затем «На экран Домой»." : "Открой меню браузера ⋮ и выбери «Добавить на главный экран»."});
+}
+if (TG) { try { TG.onEvent("homeScreenAdded", () => { HS = "added"; S.g.hs = 1; S.g.hsd = 1; save(); toast("Иконка Math Maks на главном экране ✓"); if (VIEW === "path") renderPath(); else if (VIEW === "me") renderMe(); }); } catch(e) {} }
 let LOADED = false;
 async function boot(){
   const slow = setTimeout(() => { $("loading").textContent = "Загружаю задачи… Интернет медленный, это может занять до минуты."; }, 4000);
   if (!TASKS) { try { const r = await fetch(DATA_URL); if (!r.ok) throw 0; TASKS = await r.json(); } catch(e) { clearTimeout(slow); $("loading").innerHTML = `Не удалось загрузить задачи: нет интернета.<br><button class="btn" style="margin-top:14px" type="button" onclick="this.parentNode.textContent='Загружаю задачи…';boot()">Попробовать ещё раз</button>`; return; } }
   clearTimeout(slow);
   TASKS.forEach(t => { byId[t.id] = t; });
-  if (!LOADED) { await load(); LOADED = true; }
+  if (!LOADED) { await load(); LOADED = true; buildPath(); applyFs(); checkHome(); }
   $("loading").hidden = true;
   S.name ? startApp() : showName();
 }

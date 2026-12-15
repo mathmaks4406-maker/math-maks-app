@@ -1,8 +1,14 @@
 // API тренажёра Math Maks: прогресс учеников, таблица лидеров и админка.
 // Все запросы подписаны Telegram (initData) и проверяются токеном бота.
 import { DurableObject } from "cloudflare:workers";
+import { DIFF } from "./diff.js";
 
 const enc = new TextEncoder();
+const TZ = 5 * 3600e3, DAY = 86400e3, XPB = { e: 10, m: 20, h: 30 };
+const dayOf = ts => Math.floor((ts + TZ) / DAY);
+// 1970-01-01 — четверг: (день + 3) % 7 === 0 для понедельника
+const weekStart = ts => { const d = dayOf(ts); return (d - (d + 3) % 7) * DAY - TZ; };
+const monthStart = ts => { const d = new Date(ts + TZ); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - TZ; };
 
 async function hmac(key, data) {
   const k = await crypto.subtle.importKey("raw", typeof key === "string" ? enc.encode(key) : key,
@@ -56,7 +62,19 @@ async function telegramHook(req, env) {
     return new Response("forbidden", { status: 403 });
   let upd;
   try { upd = await req.json(); } catch { return new Response("ok"); }
+  const tg = (m, b) => fetch(`https://api.telegram.org/bot${env.BOT_TOKEN_SAT}/${m}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+  // призовой фонд: оплата звёздами самому боту (только админ), чтобы бот мог дарить подарки лучшим
+  if (upd.pre_checkout_query) { await tg("answerPreCheckoutQuery", { pre_checkout_query_id: upd.pre_checkout_query.id, ok: true }); return new Response("ok"); }
   const msg = upd.message;
+  const admins = String(env.ADMIN_IDS || "").split(/[,\s]+/).filter(Boolean).map(Number);
+  if (msg && msg.successful_payment) { await tg("sendMessage", { chat_id: msg.chat.id, text: `✅ Призовой фонд пополнен на ${msg.successful_payment.total_amount} ⭐` }); return new Response("ok"); }
+  const fund = msg && msg.text && msg.text.match(/^\/fund(?:@\w+)?\s*(\d+)?/);
+  if (fund && admins.includes(msg.from && msg.from.id)) {
+    const n = Math.max(1, Math.min(100000, Number(fund[1] || 0)));
+    if (!fund[1]) { await tg("sendMessage", { chat_id: msg.chat.id, text: "Пополнить призовой фонд: /fund 1000 (число звёзд). Подарок 3 мес. Premium = 1000 ⭐." }); return new Response("ok"); }
+    await tg("sendInvoice", { chat_id: msg.chat.id, title: "Призовой фонд Math Maks", description: `${n} ⭐ на подарки лучшим ученикам недели`, payload: "fund", currency: "XTR", prices: [{ label: "Фонд", amount: n }] });
+    return new Response("ok");
+  }
   if (msg && msg.chat && msg.chat.type === "private") {
     await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN_SAT}/sendMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -89,6 +107,7 @@ export class Board extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.env = env;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS users(
       uid INTEGER PRIMARY KEY, name TEXT, username TEXT, hidden INTEGER DEFAULT 0,
       created INTEGER, last INTEGER)`);
@@ -99,6 +118,8 @@ export class Board extends DurableObject {
     this.sql.exec(`CREATE INDEX IF NOT EXISTS attempts_ts ON attempts(ts)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS attempts_u ON attempts(uid, task, ts)`);
     try { this.sql.exec(`ALTER TABLE users ADD COLUMN streak INTEGER DEFAULT 0`); } catch (e) {}
+    // победители недель (топ-3) и выданные им подарки
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS weekwin(week INTEGER, place INTEGER, uid INTEGER, xp INTEGER, gift TEXT DEFAULT '', PRIMARY KEY(week, uid))`);
   }
 
   upsertUser(u, name) {
@@ -109,40 +130,81 @@ export class Board extends DurableObject {
       u.id, nm, u.username, now, now, String(name || "").trim() ? 1 : 0);
   }
 
-  // Рейтинг. Место считается по числу разных задач, решённых верно: у кого поровну — одно и то же место
-  // (1, 2, 2, 4). Внутри равных порядок постоянный: меньше попыток, потом по имени, потом по uid —
-  // поэтому строки больше не «скачут» между открытиями.
+  // Лига. Очки (XP) за неделю/месяц считаются по журналу попыток:
+  //  · задача даёт XP один раз за период: Easy 10, Medium 20, Hard 30;
+  //  · верно с первой попытки — полностью; верно после ошибки — половина и только на следующий день или позже
+  //    (подсмотрел ответ и сразу ввёл — очков нет);
+  //  · не больше 150 задач в день идут в зачёт.
+  // Неделя — с понедельника 00:00 по Ташкенту, месяц — с 1-го числа. За всё время — по таблице results.
+  scoreRange(a, b, all) {
+    const rows = (all || this.sql.exec(`SELECT uid, task, ok, ts FROM attempts ORDER BY uid, task, ts`).toArray()).filter(r => r.ts < b);
+    const res = {}; let i = 0;
+    while (i < rows.length) {
+      const uid = rows[i].uid, task = rows[i].task, first = rows[i]; let j = i, hit = null;
+      while (j < rows.length && rows[j].uid === uid && rows[j].task === task) {
+        const r = rows[j];
+        if (!hit && r.ok && r.ts >= a) {
+          if (r === first) hit = { ts: r.ts, half: false };
+          else if (dayOf(r.ts) > dayOf(first.ts)) hit = { ts: r.ts, half: true };
+        }
+        j++;
+      }
+      if (hit) (res[uid] ||= []).push({ task, ...hit });
+      i = j;
+    }
+    const out = {};
+    for (const [uid, list] of Object.entries(res)) {
+      list.sort((x, y) => x.ts - y.ts); const perDay = {}; let xp = 0, solved = 0;
+      for (const h of list) { const d = dayOf(h.ts); perDay[d] = (perDay[d] || 0) + 1; if (perDay[d] > 150) continue;
+        const base = XPB[DIFF[h.task]] || 10; xp += h.half ? base / 2 : base; solved++; }
+      out[uid] = { uid: Number(uid), xp: Math.round(xp), solved };
+    }
+    return out;
+  }
+  allTime() {
+    const rows = this.sql.exec(`SELECT uid, task, n, ok FROM results WHERE ok > 0`).toArray(), out = {};
+    for (const r of rows) { const o = out[r.uid] ||= { uid: r.uid, xp: 0, solved: 0 }; const base = XPB[DIFF[r.task]] || 10; o.xp += r.ok >= r.n ? base : base / 2; o.solved++; }
+    for (const o of Object.values(out)) o.xp = Math.round(o.xp);
+    return out;
+  }
+  rank(map, byUid, meId, limit = 50) {
+    const visible = Object.values(map).filter(r => byUid[r.uid] && !byUid[r.uid].hidden && r.xp > 0)
+      .map(r => ({ ...r, name: byUid[r.uid].name || "Ученик" }))
+      .sort((a, b) => b.xp - a.xp || b.solved - a.solved || a.name.localeCompare(b.name, "ru") || a.uid - b.uid);
+    let place = 0;
+    visible.forEach((r, i) => { if (i === 0 || r.xp !== visible[i - 1].xp) place = i + 1; r.place = place; });
+    const row = r => ({ place: r.place, name: r.name, xp: r.xp, solved: r.solved, tries: r.solved, streak: byUid[r.uid].streak || 0, me: r.uid === meId });
+    const mine = visible.find(r => r.uid === meId);
+    return { top: visible.slice(0, limit).map(row), me: mine ? row(mine) : null, total: visible.length, raw: visible };
+  }
+  // итоги прошлой недели фиксируются один раз (топ-3), чтобы приз нельзя было «переиграть»
+  closeWeek(prevStart, byUid) {
+    if (this.sql.exec(`SELECT 1 FROM weekwin WHERE week = ? LIMIT 1`, prevStart).toArray().length) return;
+    const r = this.rank(this.scoreRange(prevStart, prevStart + 7 * DAY), byUid, 0);
+    const top = r.raw.filter(x => x.place <= 3);
+    if (!top.length) { this.sql.exec(`INSERT OR IGNORE INTO weekwin(week, place, uid, xp) VALUES(?, 0, 0, 0)`, prevStart); return; }
+    for (const x of top) this.sql.exec(`INSERT OR IGNORE INTO weekwin(week, place, uid, xp) VALUES(?, ?, ?, ?)`, prevStart, x.place, x.uid, x.xp);
+  }
   board(meId) {
     const users = this.sql.exec(`SELECT uid, name, hidden, streak FROM users`).toArray();
     const byUid = Object.fromEntries(users.map(r => [r.uid, r]));
-    const allRows = this.sql.exec(`SELECT uid, SUM(CASE WHEN ok > 0 THEN 1 ELSE 0 END) AS solved, SUM(n) AS tries
-      FROM results GROUP BY uid`).toArray();
-    const now = Date.now(), since = now - 7 * 86400e3, since2 = now - 14 * 86400e3;
-    const wkRows = this.sql.exec(`SELECT uid, COUNT(DISTINCT CASE WHEN ok = 1 THEN task END) AS solved, COUNT(*) AS tries
-      FROM attempts WHERE ts > ? GROUP BY uid`, since).toArray();
-    const prevRows = this.sql.exec(`SELECT uid, COUNT(DISTINCT CASE WHEN ok = 1 THEN task END) AS solved
-      FROM attempts WHERE ts > ? AND ts <= ? GROUP BY uid`, since2, since).toArray();
-    const prev = Object.fromEntries(prevRows.map(r => [r.uid, r.solved]));
-    const LIMIT = 50;
-    const mk = list => {
-      const visible = list.filter(r => byUid[r.uid] && !byUid[r.uid].hidden && r.solved > 0)
-        .map(r => ({ ...r, name: byUid[r.uid].name || "Ученик" }))
-        .sort((a, b) => b.solved - a.solved || a.tries - b.tries || a.name.localeCompare(b.name, "ru") || a.uid - b.uid);
-      let place = 0;
-      visible.forEach((r, i) => { if (i === 0 || r.solved !== visible[i - 1].solved) place = i + 1; r.place = place; });
-      const row = r => ({ place: r.place, name: r.name, solved: r.solved, tries: r.tries, streak: byUid[r.uid].streak || 0, me: r.uid === meId });
-      const mine = visible.find(r => r.uid === meId);
-      return { top: visible.slice(0, LIMIT).map(row), me: mine ? row(mine) : null, total: visible.length };
-    };
-    const all = mk(allRows), week = mk(wkRows);
-    // «Лучший прогресс недели»: кто прибавил больше всех относительно прошлой недели — шанс и для новичков
-    const growth = wkRows.filter(r => byUid[r.uid] && !byUid[r.uid].hidden)
-      .map(r => ({ uid: r.uid, name: byUid[r.uid].name || "Ученик", d: r.solved - (prev[r.uid] || 0), now: r.solved }))
+    const now = Date.now(), ws = weekStart(now), ms = monthStart(now);
+    const rows = this.sql.exec(`SELECT uid, task, ok, ts FROM attempts ORDER BY uid, task, ts`).toArray();
+    const week = this.rank(this.scoreRange(ws, now + 1, rows), byUid, meId), month = this.rank(this.scoreRange(ms, now + 1, rows), byUid, meId), all = this.rank(this.allTime(), byUid, meId);
+    const prevWeek = this.scoreRange(ws - 7 * DAY, ws, rows);
+    this.closeWeek(ws - 7 * DAY, byUid);
+    const lastWin = this.sql.exec(`SELECT place, uid, xp FROM weekwin WHERE week = ? AND place > 0 ORDER BY place, xp DESC`, ws - 7 * DAY).toArray()
+      .map(w => ({ place: w.place, name: byUid[w.uid] ? byUid[w.uid].name : "Ученик", xp: w.xp, me: w.uid === meId }));
+    // «Лучший рост недели»: кто прибавил больше всех XP относительно прошлой недели — шанс и для новичков
+    const wkMap = Object.fromEntries(week.raw.map(r => [r.uid, r]));
+    const growth = week.raw.map(r => ({ uid: r.uid, name: r.name, d: r.xp - ((prevWeek[r.uid] || {}).xp || 0), now: r.xp }))
       .filter(r => r.d > 0).sort((a, b) => b.d - a.d || b.now - a.now || a.uid - b.uid).slice(0, 3)
       .map(r => ({ name: r.name, d: r.d, me: r.uid === meId }));
-    const myWeek = wkRows.find(r => r.uid === meId);
-    return { top: all.top, me: all.me, total: all.total, week: week.top, meWeek: week.me, weekTotal: week.total,
-      growth, myGrowth: { now: myWeek ? myWeek.solved : 0, prev: prev[meId] || 0 } };
+    const strip = x => { delete x.raw; return x; };
+    return { v: 2, top: all.top, me: all.me, total: all.total, week: week.top, meWeek: week.me, weekTotal: week.total,
+      month: month.top, meMonth: month.me, monthTotal: month.total, weekEnd: ws + 7 * DAY, monthEnd: monthStart(ms + 32 * DAY),
+      prize: String((this.env && this.env.PRIZE_TEXT) || ""), lastWin, growth,
+      myGrowth: { now: wkMap[meId] ? wkMap[meId].xp : 0, prev: (prevWeek[meId] || {}).xp || 0 } };
   }
 
   async handle(path, body, u, isAdmin) {
@@ -188,6 +250,29 @@ export class Board extends DurableObject {
       const by = {};
       for (const r of res) (by[r.uid] ||= []).push([r.task, r.n, r.ok, r.last]);
       return { users: users.map(x => ({ ...x, results: by[x.uid] || [] })) };
+    }
+    if (path === "/api/admin/prizes") {
+      const users = Object.fromEntries(this.sql.exec(`SELECT uid, name, username FROM users`).toArray().map(r => [r.uid, r]));
+      const wins = this.sql.exec(`SELECT week, place, uid, xp, gift FROM weekwin WHERE place > 0 ORDER BY week DESC, place LIMIT 12`).toArray()
+        .map(w => ({ ...w, name: users[w.uid] ? users[w.uid].name : "?", username: users[w.uid] ? users[w.uid].username : "" }));
+      let stars = null, gifts = [];
+      const T = this.env && this.env.BOT_TOKEN_SAT;
+      if (T) {
+        try { const r = await (await fetch(`https://api.telegram.org/bot${T}/getMyStarBalance`)).json(); if (r.ok) stars = r.result.amount; } catch (e) {}
+        try { const r = await (await fetch(`https://api.telegram.org/bot${T}/getAvailableGifts`)).json(); if (r.ok) gifts = r.result.gifts.map(g => ({ id: g.id, stars: g.star_count, emoji: g.sticker && g.sticker.emoji || "🎁" })).sort((a, b) => a.stars - b.stars).slice(0, 12); } catch (e) {}
+      }
+      return { wins, stars, gifts };
+    }
+    if (path === "/api/admin/gift") {
+      // отправляет подарок только по нажатию Макса в админке; звёзды списываются с баланса бота
+      const T = this.env && this.env.BOT_TOKEN_SAT, uid = Number(body.uid), week = Number(body.week);
+      if (!T || !uid) return { error: "no token" };
+      const text = String(body.text || "Приз Math Maks за лигу недели 🏆").slice(0, 120);
+      const req = body.premium ? ["giftPremiumSubscription", { user_id: uid, month_count: 3, star_count: 1000, text }] : ["sendGift", { user_id: uid, gift_id: String(body.gift_id), text }];
+      const r = await (await fetch(`https://api.telegram.org/bot${T}/${req[0]}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req[1]) })).json();
+      if (!r.ok) return { error: r.description || "telegram error" };
+      this.sql.exec(`UPDATE weekwin SET gift = ? WHERE week = ? AND uid = ?`, body.premium ? "Premium 3 мес." : "Подарок " + (body.label || ""), week, uid);
+      return { ok: true };
     }
     if (path === "/api/admin/hide") {
       this.sql.exec(`UPDATE users SET hidden = ? WHERE uid = ?`, body.hidden ? 1 : 0, Number(body.uid));
