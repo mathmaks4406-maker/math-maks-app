@@ -1,0 +1,16 @@
+{
+  "name": "Math Maks · SAT Math",
+  "short_name": "Math Maks",
+  "description": "Тренажёр SAT Math: 1925 задач, путь от простого к сложному, разборы на русском.",
+  "lang": "ru",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5fa",
+  "theme_color": "#3b6cf6",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
